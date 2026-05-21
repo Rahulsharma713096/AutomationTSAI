@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutomationTSAI - Web UI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ─── Header ─── -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <div class="logo-text">
+                    <h1>Automation<em>TSAI</em></h1>
+                    <span class="logo-sub">AI-Powered Test Automation</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="resetBtn" class="btn btn-ghost btn-sm" title="Reset state">
+                    <span class="icon">⟳</span> Reset
+                </button>
+                <span class="badge badge-cli">CLI: run.sh</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- ─── Status Cards ─── -->
+        <section class="section" id="statusSection">
+            <div class="section-header">
+                <h2><span class="icon">📊</span> Environment Status</h2>
+                <button id="refreshStatusBtn" class="btn btn-ghost btn-sm">↻ Refresh</button>
+            </div>
+            <div class="status-grid" id="statusGrid">
+                <div class="status-card skeleton"><div class="status-label">Python</div><div class="status-value">...</div></div>
+                <div class="status-card skeleton"><div class="status-label">Virtual Env</div><div class="status-value">...</div></div>
+                <div class="status-card skeleton"><div class="status-label">Ollama</div><div class="status-value">...</div></div>
+                <div class="status-card skeleton"><div class="status-label">Playwright</div><div class="status-value">...</div></div>
+            </div>
+            <div id="modelLists" class="model-lists"></div>
+        </section>
+
+        <!-- ─── Workflow Steps ─── -->
+        <section class="section" id="workflowSection">
+            <h2><span class="icon">📋</span> Automation Workflow</h2>
+
+            <!-- Step 1: Model Selection -->
+            <div class="step" id="step1">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">
+                        <h3>Select Model</h3>
+                        <p class="step-desc">Choose your AI model source</p>
+                    </div>
+                    <div class="step-status" id="step1Status">⏳ Pending</div>
+                </div>
+                <div class="step-body">
+                    <div class="form-group">
+                        <label>Model Source</label>
+                        <div class="radio-group">
+                            <label class="radio-card" data-value="local">
+                                <input type="radio" name="source" value="local" checked>
+                                <span class="radio-icon">🖥️</span>
+                                <span class="radio-label">Local (Ollama)</span>
+                                <span class="radio-desc">Run models on your machine</span>
+                            </label>
+                            <label class="radio-card" data-value="internet">
+                                <input type="radio" name="source" value="internet">
+                                <span class="radio-icon">🌐</span>
+                                <span class="radio-label">Internet (API)</span>
+                                <span class="radio-desc">Use cloud API models</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="modelSelectGroup">
+                        <label for="modelSelect">Model</label>
+                        <select id="modelSelect" class="select">
+                            <option value="">— Loading models —</option>
+                        </select>
+                    </div>
+                    <button id="confirmModelBtn" class="btn btn-primary">Confirm Model</button>
+                </div>
+            </div>
+
+            <!-- Step 2: URL Input -->
+            <div class="step disabled" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">
+                        <h3>Target Website</h3>
+                        <p class="step-desc">Enter the URL to automate</p>
+                    </div>
+                    <div class="step-status" id="step2Status">🔒 Locked</div>
+                </div>
+                <div class="step-body">
+                    <div class="form-group">
+                        <label for="siteUrl">Website URL</label>
+                        <input type="url" id="siteUrl" class="input" placeholder="https://example.com" required>
+                    </div>
+                    <button id="confirmUrlBtn" class="btn btn-primary">Confirm URL</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Test Cases -->
+            <div class="step disabled" id="step3">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">
+                        <h3>Test Cases</h3>
+                        <p class="step-desc">Provide test scenarios</p>
+                    </div>
+                    <div class="step-status" id="step3Status">🔒 Locked</div>
+                </div>
+                <div class="step-body">
+                    <div class="form-group">
+                        <label>Input Method</label>
+                        <div class="radio-group">
+                            <label class="radio-card" data-value="manual">
+                                <input type="radio" name="input_mode" value="manual" checked>
+                                <span class="radio-icon">⌨️</span>
+                                <span class="radio-label">Manual</span>
+                                <span class="radio-desc">Type tasks directly</span>
+                            </label>
+                            <label class="radio-card" data-value="file">
+                                <input type="radio" name="input_mode" value="file">
+                                <span class="radio-icon">📁</span>
+                                <span class="radio-label">File Upload</span>
+                                <span class="radio-desc">Excel / CSV file</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="manualInput" class="form-group">
+                        <label for="taskInput">Tasks (one per line)</label>
+                        <textarea id="taskInput" class="textarea" rows="4" placeholder="Enter each task on a new line...&#10;e.g. Login to the application&#10;Navigate to dashboard&#10;Create a new user"></textarea>
+                    </div>
+                    <div id="fileInput" class="form-group" style="display:none">
+                        <label for="fileUpload">Upload Excel/CSV</label>
+                        <div class="file-drop" id="fileDrop">
+                            <span class="file-icon">📂</span>
+                            <span>Drop file here or click to browse</span>
+                            <input type="file" id="fileUpload" accept=".csv,.xlsx,.xls" hidden>
+                        </div>
+                        <div id="fileInfo" style="display:none" class="file-info"></div>
+                    </div>
+                    <button id="confirmTasksBtn" class="btn btn-primary">Confirm Tasks</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Scan & Generate -->
+            <div class="step disabled" id="step4">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">
+                        <h3>Scan & Generate</h3>
+                        <p class="step-desc">Scan the site and generate scripts</p>
+                    </div>
+                    <div class="step-status" id="step4Status">🔒 Locked</div>
+                </div>
+                <div class="step-body">
+                    <button id="scanAndGenerateBtn" class="btn btn-primary btn-lg">
+                        <span class="icon">🚀</span> Scan Site & Generate Scripts
+                    </button>
+                    <div id="scanProgress" style="display:none" class="progress-area">
+                        <div class="progress-bar"><div class="progress-fill" id="scanProgressFill"></div></div>
+                        <p id="scanStatusText" class="status-text">Scanning site...</p>
+                    </div>
+                    <div id="generatedScripts" style="display:none"></div>
+                </div>
+            </div>
+
+            <!-- Step 5: Review & Run -->
+            <div class="step disabled" id="step5">
+                <div class="step-header">
+                    <div class="step-number">5</div>
+                    <div class="step-title">
+                        <h3>Review & Execute</h3>
+                        <p class="step-desc">Review scripts, edit if needed, and run them</p>
+                    </div>
+                    <div class="step-status" id="step5Status">🔒 Locked</div>
+                </div>
+                <div class="step-body">
+                    <div id="scriptTabs" style="display:none">
+                        <div class="tabs" id="scriptTabHeaders"></div>
+                        <div class="tab-contents" id="scriptTabContents"></div>
+                    </div>
+                    <div id="runResults" style="display:none"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Reports ─── -->
+        <section class="section" id="reportsSection">
+            <h2><span class="icon">📄</span> Reports</h2>
+            <div id="reportsList"><p class="text-muted">No reports yet. Run some tests first.</p></div>
+        </section>
+
+        <!-- ─── Logs ─── -->
+        <section class="section" id="logsSection">
+            <h2><span class="icon">📝</span> Activity Log</h2>
+            <div class="log-container" id="logContainer">
+                <p class="text-muted">Waiting for activity...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─── Footer ─── -->
+    <footer class="footer">
+        <p>AutomationTSAI · AI-Powered Test Automation · <a href="#" id="cliInfo">CLI: ./run.sh</a></p>
+    </footer>
+
+    <!-- ─── Toast / Notification ─── -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

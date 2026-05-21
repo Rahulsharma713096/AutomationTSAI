@@ -14,7 +14,7 @@ def mock_playwright():
 
     mock_page = AsyncMock()
 
-    mock_browser = MagicMock()
+    mock_browser = AsyncMock()
     mock_browser.new_page = AsyncMock(return_value=mock_page)
 
     mock_chromium = MagicMock()
